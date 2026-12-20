@@ -2,6 +2,11 @@
 
 Decisions, deviations from the build spec, and open questions. Newest first.
 
+## 2026-12-20: first live run on the dev site (one-atlas-b8i8p, development env)
+- Installed in Jira and Confluence. **Anomaly Investigator appears in Rovo.** Asked "Investigate AC-1": all three actions ran in order with no errors (`forge logs`, 07:27 UTC).
+- **Rovo payload confirmed live:** `payload keys = <inputs…>, context, orgId`; `context keys = jira, agentId, accountId, cloudId, moduleKey, userAccess`. Inputs (`issueKey`, `keywords`, `subsystem`) are top-level, as the code expects.
+- Test space key is **AC** (AC-1 = "test anomaly").
+
 ## 2026-12-20: who owns the Forge app
 - **Chase registers and owns the Forge app** (`forge register` from Chase's Atlassian account). This changes section 2/2b of the build spec, where A (Jonathan) owned it.
 - Chase commits the real `app.id` in `manifest.yml`. **Jonathan must not run `forge register`**: a second register creates a second app, and only one App ID goes on the Devpost form.
