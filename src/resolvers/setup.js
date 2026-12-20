@@ -42,7 +42,7 @@ resolver.define('sampleStatus', async ({ payload }) => {
 });
 
 async function existingSampleIssues(projectKey) {
-  const issues = await jira.searchJql(`project = "${projectKey}" AND labels = "${SAMPLE_LABEL}"`, { fields: ['summary'], maxResults: 100 });
+  const issues = await jira.searchJql(`project = "${projectKey}" AND labels = "${SAMPLE_LABEL}"`, { fields: ['summary', 'status'], maxResults: 100 });
   return new Map(issues.map((i) => [i.fields.summary, i]));
 }
 
@@ -68,6 +68,21 @@ async function loadReports(projectKey, spaceKey) {
   return { reportUrls, ...out };
 }
 
+const isDone = (issue) => {
+  const status = issue.fields && issue.fields.status;
+  return !!(status && status.statusCategory && status.statusCategory.key === 'done');
+};
+
+/** Move a closed sample anomaly to Done; returns why not, or null when it moved. */
+async function closeSample(issue) {
+  try {
+    const t = await jira.transitionToDone(issue.id);
+    return t.moved ? null : `${issue.key} (${t.reason})`;
+  } catch (e) {
+    return `${issue.key} (${e.message})`;
+  }
+}
+
 /** Phase 2: one batch of issues starting at offset. */
 async function loadIssueBatch(projectKey, offset, reportUrls, accountId) {
   const items = SAMPLE.anomalies.slice(offset, offset + BATCH);
@@ -81,6 +96,11 @@ async function loadIssueBatch(projectKey, offset, reportUrls, accountId) {
       if (issue) {
         out.existing++;
         if (!(await getCloseout(issue.id))) await putCloseout(issue.id, record);
+        // Retry a close that failed on an earlier run: the agent only searches Done issues.
+        if (item.closed && !isDone(issue)) {
+          const problem = await closeSample(issue);
+          if (problem) out.notClosed.push(problem);
+        }
         continue;
       }
       const desc = `${item.description}\n\nFictional sample data: ${SAMPLE.team}, satellite ${SAMPLE.satellite}.`;
@@ -95,12 +115,8 @@ async function loadIssueBatch(projectKey, offset, reportUrls, accountId) {
       await putCloseout(issue.id, record);
       out.created++;
       if (item.closed) {
-        try {
-          const t = await jira.transitionToDone(issue.id);
-          if (!t.moved) out.notClosed.push(`${issue.key} (${t.reason})`);
-        } catch (e) {
-          out.notClosed.push(`${issue.key} (${e.message})`);
-        }
+        const problem = await closeSample(issue);
+        if (problem) out.notClosed.push(problem);
       }
     } catch (e) {
       out.failed.push(`${item.summary}: ${e.message}`);

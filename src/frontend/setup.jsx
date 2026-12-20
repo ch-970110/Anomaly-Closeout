@@ -64,7 +64,7 @@ function App() {
         offset = b.nextOffset;
         setProgress(offset == null ? 1 : offset / b.total);
         (b.batch.failed || []).forEach((f) => add(`Failed: ${f}`));
-        (b.batch.notClosed || []).forEach((f) => add(`Created but not moved to Done: ${f}`));
+        (b.batch.notClosed || []).forEach((f) => add(`Not moved to Done: ${f}`));
       }
       const t = last.totals;
       add(`Anomalies: ${t.created} created, ${t.existing} already existed, ${t.failed.length} failed.`);

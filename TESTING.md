@@ -25,7 +25,7 @@ What gets created (all fictional, for "Demo CubeSat Team", satellite DCS-1):
 - 4 Confluence pages titled `[Demo CubeSat] …`: EPS bench test, Thermal vacuum test, Vibration test, Comms range test
 - every sample issue has the label `anomaly-closeout-sample`
 
-> If your project's workflow has no transition into a Done-category status, the 15 past anomalies stay open; the status line lists them. The agent searches closed anomalies, so use a project with a standard To Do → Done workflow.
+> If your project's workflow has no transition into a Done-category status, the 15 past anomalies stay open; the status line lists them. Fix the workflow and press the button again to close them. The agent searches closed anomalies, so use a project with a standard To Do → Done workflow.
 
 ## 3. See the closeout panel
 1. Open the issue **"EPS bus voltage drops to 6.1 V when UHF transmitter keys up"**.

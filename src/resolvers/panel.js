@@ -39,6 +39,9 @@ resolver.define('saveStep', async ({ payload, context }) => {
     const issue = issueFromContext(context);
     const accountId = context.accountId;
     if (!accountId) throw new StepError('Sign in to Jira to record closeout steps.');
+    // Forge storage has no Jira permissions of its own. Check before writing, or anyone
+    // who can view the issue could complete the closeout and open the closure gate.
+    if (!(await jira.canEditIssue(issue.id))) throw new StepError('You do not have permission to change this issue.');
     const existing = await getCloseout(issue.id);
     const { record, summaryText, changed } = applyStep(existing, payload && payload.step, payload && payload.data, { accountId });
     if (!changed) return { ...view(record), started: true, unchanged: true, warnings: [] };
