@@ -76,7 +76,9 @@ function applyStep(existing, step, data, { accountId, now = new Date() }) {
 function content(record, step) {
   const { recordedBy, recordedAt, verifiedBy, ...rest } = record[step] || {};
   const extra = step === 'detect' ? { subsystem: record.subsystem, severity: record.severity } : {};
-  return JSON.stringify({ ...rest, ...extra, by: step === 'verification' ? verifiedBy : undefined });
+  const all = { ...rest, ...extra, by: step === 'verification' ? verifiedBy : undefined };
+  // Sorted keys: Forge storage does not keep key order, so plain stringify always differed.
+  return JSON.stringify(all, Object.keys(all).sort());
 }
 
 function auditComment(step, displayName, summaryText) {

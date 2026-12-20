@@ -52,6 +52,15 @@ test('applyStep reports unchanged when the same data is saved again', () => {
   assert.equal(applyStep(first.record, 'corrective', { text: 'Other fix' }, ctx).changed, true);
 });
 
+test('applyStep: unchanged even when storage returns keys in another order', () => {
+  const data = { method: 'test', passCriteria: 'ok', evidenceLink: 'log.csv', verifiedDate: '2026-12-20' };
+  const first = applyStep(null, 'verification', data, ctx).record;
+  // Forge storage does not keep object key order: simulate it by reversing every object's keys.
+  const reorder = (v) => (v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).reverse().map((k) => [k, reorder(v[k])])) : v);
+  assert.equal(applyStep(reorder(first), 'verification', data, ctx).changed, false);
+});
+
 // ---- validator
 test('validator: no record blocks', async () => {
   const r = await requireEvidence({ issue: { id: '1', key: 'DCS-1' } });
