@@ -73,3 +73,9 @@ Never cut: the sample-data loader, error handling, the clean-site test, a public
 - Every Claude fix: a failing test first in `test/*.test.js`, then `npm test` green, then manifest validation, then push.
 - Checkpoints 1–4 above are the end-to-end checks, run on the real site by a person, with `forge logs` as evidence.
 - Final check = Checkpoint 4 (clean-site install by a second account following TESTING.md only).
+
+## After submission: free up Chase's laptop
+Only after the submission is in and `git status` shows everything pushed to GitHub. Deleting local files does **not** affect judging (the app runs on Atlassian), but until ~Feb 15, 2027: **never** `forge uninstall`, delete the app in the Developer Console, or deactivate the dev site.
+1. `forge logout`, then revoke the API token at id.atlassian.com (Security, API tokens).
+2. Remove `~/Anomaly-Closeout` (code is on GitHub), the npm cache (`npm cache clean --force`), the Forge CLI (`npm uninstall -g @forge/cli`), and, if Node isn't used for anything else, nvm (`~/.nvm` plus its lines in `~/.zshrc`).
+3. Claude gives the exact commands at that point, or runs them with Chase's confirmation if the laptop is connected to the session.
