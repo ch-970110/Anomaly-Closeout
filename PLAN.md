@@ -19,10 +19,15 @@ Goal: a judge installs from the link on a clean site, follows `TESTING.md`, and 
 - **Rovo agent works:** Anomaly Investigator is listed; "Investigate AC-1" ran all 3 actions with no errors and answered in the fixed format, honestly saying history was thin.
 - A bug found live (duplicate audit comment on a repeated save) was fixed in `472cb6c`.
 
-### Not yet confirmed (Chase was running these when he stopped; check his report in the PR or chat)
-- The setup page under the space's **More** tab.
-- **Load sample CubeSat data**: first run (16 issues + 4 pages), second run (0 new).
-- The agent on "EPS bus voltage drops to 6.1 V…" citing the past brownout anomaly + the EPS bench test page.
+### Also confirmed (Claude in Chrome run, Sat ~midnight PT)
+- Setup page shows under the space's **More** tab (labelled "Dev").
+- **Load sample CubeSat data** (project AC, Confluence space ENGS): 16 anomalies + 4 reports created, 0 failed. A second press created 0 (idempotent).
+- Agent on **AC-17** ("EPS bus voltage drops to 6.1 V…"): cited past anomaly **AC-2** (high confidence), reused its fix, and referenced the "[Demo CubeSat] EPS bench test" page. **Checkpoint 2's main check passes.**
+
+### Open issues for Jonathan
+1. **Two "Anomaly Investigator" entries** in the Rovo agent picker. Unverified guess: one per install (Jira + Confluence). Check whether both answer, and whether a judge installing in both products sees two. If so, document it in TESTING.md or find the documented fix.
+2. Not checked: the agent's answer cites the report by name, but nobody has verified the link opens the ENGS page.
+3. Jira's own "What kind of work do you do?" onboarding screen appears on direct URLs. Not our bug; mention it in TESTING.md only if it confuses the clean-site test.
 
 ### Your next steps (Phase 1, then Phase 3 testing)
 1. Ask Chase to add you as a contributor in the Developer Console (he may have already). Then `forge login` with **your own** token.
