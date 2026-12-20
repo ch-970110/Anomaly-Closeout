@@ -10,10 +10,20 @@ function input(payload, name) {
   return undefined;
 }
 
+/**
+ * Issue key from the AI-filled input if it is well-formed, else from the deterministic
+ * Rovo context (payload.context.jira.issueKey, or the key in payload.context.jira.url).
+ * Docs: inputs are extracted by the LLM and can be wrong; the context is not.
+ */
 function issueKeyFrom(payload) {
-  const raw = input(payload, 'issueKey') || (payload && payload.context && payload.context.jira && payload.context.jira.issueKey);
-  const key = String(raw || '').trim().toUpperCase();
-  return ISSUE_KEY.test(key) ? key : null;
+  const norm = (v) => String(v == null ? '' : v).trim().toUpperCase();
+  const fromInput = norm(input(payload, 'issueKey'));
+  if (ISSUE_KEY.test(fromInput)) return fromInput;
+  const jira = (payload && payload.context && payload.context.jira) || {};
+  const fromCtx = norm(jira.issueKey);
+  if (ISSUE_KEY.test(fromCtx)) return fromCtx;
+  const m = String(jira.url || '').match(/\/browse\/([A-Za-z][A-Za-z0-9_]*-\d+)/);
+  return m ? m[1].toUpperCase() : null;
 }
 
 const trunc = (s, n) => {

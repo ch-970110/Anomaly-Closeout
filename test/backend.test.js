@@ -87,6 +87,14 @@ test('CQL escapes quotes and scopes to space', () => {
 });
 
 // ---- actions
+test('issueKeyFrom: bad AI input falls back to the Rovo context, then the URL', () => {
+  const { issueKeyFrom } = require('../src/actions/common');
+  assert.equal(issueKeyFrom({ issueKey: 'dcs-7' }), 'DCS-7');
+  assert.equal(issueKeyFrom({ issueKey: 'the current issue', context: { jira: { issueKey: 'DCS-8' } } }), 'DCS-8');
+  assert.equal(issueKeyFrom({ context: { jira: { issueKey: 1, url: 'https://x.atlassian.net/browse/FAA-1' } } }), 'FAA-1');
+  assert.equal(issueKeyFrom({}), null);
+});
+
 test('get-anomaly: bad key gives an error, not a throw', async () => {
   assert.match((await getAnomaly({ issueKey: 'not a key' })).error, /issue key/);
 });

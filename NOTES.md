@@ -2,6 +2,12 @@
 
 Decisions, deviations from the build spec, and open questions. Newest first.
 
+## 2026-12-20: checked against developer.atlassian.com
+- **Rovo action payload (was open question 1): settled.** Inputs arrive at the top level of the payload; on an issue view, `payload.context.jira` holds `issueKey`, `issueId`, `projectKey` and `url`. The docs warn that inputs are filled in by the LLM and can be wrong, while the context is deterministic. `issueKeyFrom()` now uses the input only if it is a well-formed key, then falls back to `context.jira.issueKey`, then to the key in `context.jira.url`. Covered by a test.
+- **Panel icon (was open question 2): settled.** `icon: resource:<resource key>;<relative path>` is the documented syntax for UI Kit, so `resource:icons;closeout.svg` is correct.
+- **Action inputs:** `required: true` is documented and mandatory for each input; the manifest has it.
+- Still open: scopes (`forge lint` on first deploy) and the validator UI wording.
+
 ## 2026-12-20: first build pass (cloud session, no Atlassian login)
 
 ### What exists
@@ -26,8 +32,8 @@ developer.atlassian.com was blocked from the build container, so the Forge APIs 
 - The chosen Confluence space is stored app-wide (`settings:reportSpaceKey`). `find-test-reports` searches that space first and widens to the whole site if it finds nothing.
 
 ### Open questions to settle on the first deploy (M1)
-1. **Rovo action payload shape.** The code accepts inputs both at the top level of the payload and under `payload.inputs`, and reads the open issue from `payload.context.jira.issueKey`. Every action logs payload *keys* (no content) on each call: run `forge logs` after the first Rovo chat and record the real shape here.
-2. **Issue panel icon.** `icon: resource:icons;closeout.svg` passes schema validation; if deploy rejects it, use an absolute https icon URL.
+1. ~~**Rovo action payload shape.**~~ (settled, see above) The code accepts inputs both at the top level of the payload and under `payload.inputs`, and reads the open issue from `payload.context.jira.issueKey`. Every action logs payload *keys* (no content) on each call: run `forge logs` after the first Rovo chat and record the real shape here.
+2. ~~**Issue panel icon.**~~ (settled, see above) `icon: resource:icons;closeout.svg` passes schema validation; if deploy rejects it, use an absolute https icon URL.
 3. **Scopes.** Listed in the manifest: `read:jira-work write:jira-work read:jira-user storage:app search:confluence read:confluence-content.summary read:space:confluence read:page:confluence write:page:confluence`. `forge lint` will report any missing ones.
 4. **Validator UI wording** in TESTING.md is marked "verify on site" where unsure.
 
