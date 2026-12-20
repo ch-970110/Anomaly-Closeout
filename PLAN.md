@@ -2,7 +2,7 @@
 
 ## Context
 Codegeist 2026 deadline: **Tue Dec 22, 12:00 PM PT** (Wed 4:00 AM Taiwan). Now: Sat Dec 19, ~6 PM PT.
-- The MVP code is written and 41 tests pass (`npm test`). It's on draft PR ch-970110/Anomaly-Closeout#1, branch `claude/jolly-babbage-hoox63`.
+- The MVP code is written and 43 tests pass (`npm test`). PR ch-970110/Anomaly-Closeout#1 is **merged into `main`** (Sat Dec 19, after Checkpoints 1 and 2 passed live).
 - Chase registered the app (App ID `240de685-1f75-4d53-8ad5-772d7f0cf9f7`, still misspelled "Anamoly"), deployed it to the development environment, and installed it in Jira on `one-atlas-b8i8p.atlassian.net`. The Confluence install may still be pending. A Kanban space exists.
 - **Nothing has been checked on the real site yet.** Panel, setup page, agent, loader and validator have only run against test fakes.
 - The two-person split changed: Chase owns the app; Jonathan (Taiwan, PT+16; flying per the build plan) shares the work. **Submitter and video owner are undecided.**
@@ -11,7 +11,7 @@ Goal: a judge installs from the link on a clean site, follows `TESTING.md`, and 
 
 ## Handoff: Chase → Jonathan (Sat Dec 19, ~midnight PT / Sun 4 PM Taiwan)
 
-**Read this first, Jonathan.** Everything is on branch `claude/jolly-babbage-hoox63` (draft PR ch-970110/Anomaly-Closeout#1). Chase owns the Forge app; **do not run `forge register`**.
+**Read this first, Jonathan.** Everything is on **`main`** (`git checkout main && git pull`); work on your own `b/...` branch and open small PRs. Chase owns the Forge app; **do not run `forge register`**.
 
 ### Working on the dev site (`one-atlas-b8i8p.atlassian.net`, development env)
 - Installed in Jira + Confluence.

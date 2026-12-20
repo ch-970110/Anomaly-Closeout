@@ -68,3 +68,4 @@ Without this step the panel's banner is a soft gate. With it, Jira refuses the t
 - Rovo actions are **read-only by design**: the agent drafts, and an engineer records the decision in the panel ("AI drafts, engineer signs off").
 - Sample data is fictional. No real teams, organizations or missions.
 - Similar-anomaly search covers the same Jira project and only closed (Done-category) issues.
+- The Rovo agent list may show **Anomaly Investigator** twice when the app is installed in both Jira and Confluence. Both entries are the same agent and give the same answers.
