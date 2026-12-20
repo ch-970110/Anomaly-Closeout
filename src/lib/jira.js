@@ -64,6 +64,13 @@ function myself(as = 'user') {
   return call(as, route`/rest/api/3/myself`);
 }
 
+/** May the caller edit this issue? (GET mypermissions, evaluated for the issue.) */
+async function canEditIssue(issueId, as = 'user') {
+  const body = await call(as, route`/rest/api/3/mypermissions?issueId=${issueId}&permissions=EDIT_ISSUES`);
+  const p = body && body.permissions && body.permissions.EDIT_ISSUES;
+  return !!(p && p.havePermission === true);
+}
+
 async function listProjects(as = 'user') {
   const body = await call(as, route`/rest/api/3/project/search?maxResults=50&orderBy=name`);
   return ((body && body.values) || []).map((p) => ({ id: p.id, key: p.key, name: p.name }));
@@ -95,4 +102,4 @@ async function transitionToDone(issueIdOrKey, as = 'user') {
   return { moved: true, to: t.to.name };
 }
 
-module.exports = { JiraError, getIssue, searchJql, addComment, updateLabels, myself, listProjects, standardIssueType, createIssue, transitionToDone };
+module.exports = { JiraError, getIssue, searchJql, addComment, updateLabels, myself, canEditIssue, listProjects, standardIssueType, createIssue, transitionToDone };

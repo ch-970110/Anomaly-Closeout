@@ -2,6 +2,10 @@
 
 Decisions, deviations from the build spec, and open questions. Newest first.
 
+## 2026-12-20: two fixes found in code review (tested on fakes, not yet on a live site)
+- **Saving a step now needs Jira's Edit issues permission on that issue.** Forge storage has no Jira permissions, so a view-only user could complete the closeout and open the closure gate, with no audit comment. `saveStep` asks `GET /rest/api/3/mypermissions?issueId=…&permissions=EDIT_ISSUES` as the user before writing, and saves nothing if the answer is no or the check fails. Scope `read:jira-work` covers it, so no reinstall is needed.
+- **Loading sample data again now retries closing past anomalies that are still open.** Before, a rerun skipped every existing issue, so a workflow problem on the first run left the agent with no closed anomalies to search.
+
 ## 2026-12-20: first live run on the dev site (one-atlas-b8i8p, development env)
 - Installed in Jira and Confluence. **Anomaly Investigator appears in Rovo.** Asked "Investigate AC-1": all three actions ran in order with no errors (`forge logs`, 07:27 UTC).
 - **Rovo payload confirmed live:** `payload keys = <inputs…>, context, orgId`; `context keys = jira, agentId, accountId, cloudId, moduleKey, userAccess`. Inputs (`issueKey`, `keywords`, `subsystem`) are top-level, as the code expects.
