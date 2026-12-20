@@ -9,6 +9,28 @@ Codegeist 2026 deadline: **Tue Dec 22, 12:00 PM PT** (Wed 4:00 AM Taiwan). Now: 
 
 Goal: a judge installs from the link on a clean site, follows `TESTING.md`, and sees everything in the video working.
 
+## Handoff: Chase → Jonathan (Sat Dec 19, ~midnight PT / Sun 4 PM Taiwan)
+
+**Read this first, Jonathan.** Everything is on branch `claude/jolly-babbage-hoox63` (draft PR ch-970110/Anomaly-Closeout#1). Chase owns the Forge app; **do not run `forge register`**.
+
+### Working on the dev site (`one-atlas-b8i8p.atlassian.net`, development env)
+- Installed in Jira + Confluence.
+- **Issue panel works:** all 4 steps saved on AC-1, `[Closeout] … recorded by` comments posted, banner turned green.
+- **Rovo agent works:** Anomaly Investigator is listed; "Investigate AC-1" ran all 3 actions with no errors and answered in the fixed format, honestly saying history was thin.
+- A bug found live (duplicate audit comment on a repeated save) was fixed in `472cb6c`.
+
+### Not yet confirmed (Chase was running these when he stopped; check his report in the PR or chat)
+- The setup page under the space's **More** tab.
+- **Load sample CubeSat data**: first run (16 issues + 4 pages), second run (0 new).
+- The agent on "EPS bus voltage drops to 6.1 V…" citing the past brownout anomaly + the EPS bench test page.
+
+### Your next steps (Phase 1, then Phase 3 testing)
+1. Ask Chase to add you as a contributor in the Developer Console (he may have already). Then `forge login` with **your own** token.
+2. Anything not confirmed above: test it on Chase's site if he gave you access, otherwise on your own `forge site provision` site after `forge deploy` + `forge install`. Note: a contributor's `forge deploy` to `development` overwrites Chase's dev deploy, so coordinate or use `forge environments` (check the docs).
+3. Robustness list in Phase 1 step 4. Report failures with `forge logs -n 50` output to Claude Code on this branch; it writes a failing test, fixes, and pushes.
+4. Commit `VIDEO_SCRIPT.md` to the repo.
+5. Decide with Chase **who submits and records the video** (deadline Sun 8 PM PT = Mon 12 PM Taiwan).
+
 ## Approach
 Risk first, then a relay across time zones. Each phase ends at a checkpoint; don't start the next phase until it passes. Chase works Pacific daytime, Jonathan works Taiwan daytime (Pacific night), and they hand off through the PR and `NOTES.md`. Claude fixes reported bugs at any hour; each fix is tested and pushed to the branch.
 
