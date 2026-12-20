@@ -23,6 +23,8 @@ modules:
       description: Blocks closing an anomaly until root cause, corrective action and
         verification evidence are recorded in the Anomaly Closeout panel.
       function: require-evidence
+      # Default is company-managed only; the demo space is team-managed.
+      projectTypes: ['company-managed', 'team-managed']
 
   rovo:agent:
     - key: anomaly-investigator

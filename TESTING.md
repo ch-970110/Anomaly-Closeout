@@ -58,7 +58,7 @@ Without this step the panel's banner is a soft gate. With it, Jira refuses the t
 4. Choose **Require verification evidence (Anomaly Closeout)** and confirm.
 5. Press **Update workflow** / **Publish** (classic editor: **Publish draft**).
 
-*Team-managed project:* **Project settings → Workflow** (or **Board → ⋯ → Manage workflow**), select the transition into Done, **Add rule**, choose **Require verification evidence (Anomaly Closeout)**, then **Update workflow**.
+*Team-managed project (checked on a live site):* open the space's **Board** tab → **⋯** (top right) → **Manage workflows**. Select the **Done** transition, press **Add Rule**, choose **Require verification evidence (Anomaly Closeout)**, then **Update workflow**.
 
 **Try it:**
 - Create a new issue, record only Detect in the panel, and try to move it to Done. Jira blocks it with *"Verification evidence required before closing this anomaly. Missing: Root cause, …"*.
