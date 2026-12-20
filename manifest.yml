@@ -1,0 +1,133 @@
+modules:
+  jira:issuePanel:
+    - key: closeout-panel
+      resource: panel-ui
+      resolver:
+        function: panel-resolver
+      render: native
+      title: Anomaly Closeout
+      icon: resource:icons;closeout.svg
+
+  jira:projectPage:
+    - key: closeout-setup
+      resource: setup-ui
+      resolver:
+        function: setup-resolver
+      render: native
+      title: Anomaly Closeout setup
+      icon: resource:icons;closeout.svg
+
+  jira:workflowValidator:
+    - key: require-verification-evidence
+      name: Require verification evidence (Anomaly Closeout)
+      description: Blocks closing an anomaly until root cause, corrective action and
+        verification evidence are recorded in the Anomaly Closeout panel.
+      function: require-evidence
+
+  rovo:agent:
+    - key: anomaly-investigator
+      name: Anomaly Investigator
+      description: Investigates hardware test anomalies using past anomalies in Jira
+        and test reports in Confluence, then drafts a root cause, corrective
+        action and verification test.
+      prompt: resource:prompts;investigator.md
+      conversationStarters:
+        - Investigate this anomaly
+        - Find similar past anomalies
+        - Draft a root cause and verification test
+      actions:
+        - get-anomaly
+        - find-similar-anomalies
+        - find-test-reports
+
+  action:
+    - key: get-anomaly
+      name: Get anomaly
+      function: get-anomaly-fn
+      actionVerb: GET
+      description: Returns the anomaly's summary, description, status, subsystem,
+        severity and the closeout steps recorded so far in the Anomaly Closeout
+        panel.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key of the anomaly, for example DCS-12.
+    - key: find-similar-anomalies
+      name: Find similar anomalies
+      function: find-similar-fn
+      actionVerb: GET
+      description: Searches closed anomalies in the same Jira project for similar
+        symptoms, same subsystem first. Returns up to 10 with their recorded
+        root causes, corrective actions and the queries used.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key of the anomaly to compare against.
+        keywords:
+          title: Keywords
+          type: string
+          required: false
+          description: Optional extra search words, for example a component or symptom.
+    - key: find-test-reports
+      name: Find test reports
+      function: find-reports-fn
+      actionVerb: GET
+      description: Searches Confluence for test reports that mention the subsystem or
+        keywords. Returns up to 6 pages with title, link and a short excerpt.
+      inputs:
+        subsystem:
+          title: Subsystem
+          type: string
+          required: true
+          description: One of EPS, ADCS, Comms, Thermal, Structures, Software or Propulsion.
+        keywords:
+          title: Keywords
+          type: string
+          required: false
+          description: Symptom words from the anomaly, for example "bus voltage transmit
+            cold".
+
+  function:
+    - key: panel-resolver
+      handler: index.panelResolver
+    - key: setup-resolver
+      handler: index.setupResolver
+    - key: require-evidence
+      handler: index.requireEvidence
+    - key: get-anomaly-fn
+      handler: index.getAnomaly
+    - key: find-similar-fn
+      handler: index.findSimilarAnomalies
+    - key: find-reports-fn
+      handler: index.findTestReports
+
+resources:
+  - key: panel-ui
+    path: src/frontend/panel.jsx
+  - key: setup-ui
+    path: src/frontend/setup.jsx
+  - key: prompts
+    path: prompts
+  - key: icons
+    path: static/icons
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+    - search:confluence
+    - read:confluence-content.summary
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
+
+app:
+  id: ari:cloud:ecosystem::app/240de685-1f75-4d53-8ad5-772d7f0cf9f7
+  runtime:
+    name: nodejs22.x

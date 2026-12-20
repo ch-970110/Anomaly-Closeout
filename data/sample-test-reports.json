@@ -1,0 +1,39 @@
+{
+  "label": "anomaly-closeout-sample",
+  "reports": [
+    {
+      "title": "[Demo CubeSat] EPS bench test",
+      "reportName": "EPS bench test",
+      "subsystems": [
+        "EPS"
+      ],
+      "body": "<p><em>Fictional sample data for the Demo CubeSat Team (satellite DCS-1), created by Anomaly Closeout.</em></p><h2>Purpose</h2><p>Characterise EPS bus voltage under UHF transmit load across battery temperature.</p><h2>Setup</h2><p>Flight-spare battery pack (2S Li-ion, 7.4 V nominal) in a temperature chamber, EPS board, electronic load stepping 0 to 1.6 A to mimic 1 W UHF transmit. Bus voltage logged at 10 kHz.</p><h2>Procedure</h2><ol><li>Soak the pack at each temperature for 60 minutes.</li><li>Step the load to the transmit profile for 2 s, ten times.</li><li>Record minimum bus voltage and recovery time.</li><li>Repeat with battery heater setpoint at 10 C.</li></ol><h2>Results</h2><table><tbody><tr><th>Battery temp (C)</th><th>Heater</th><th>Min bus voltage under transmit (V)</th><th>Sag duration (ms)</th><th>OBC reset</th></tr><tr><td>+20</td><td>off</td><td>7.18</td><td>40</td><td>no</td></tr><tr><td>0</td><td>off</td><td>6.74</td><td>120</td><td>no</td></tr><tr><td>-10</td><td>off</td><td>6.05</td><td>260</td><td>1 of 10</td></tr><tr><td>-10 ambient</td><td>on (10 C)</td><td>6.92</td><td>60</td><td>no</td></tr></tbody></table><h2>Conclusions</h2><p>At -10 C the battery internal resistance roughly doubles and the bus voltage drops to about 6.0 V under transmit load, near the 6.0 V OBC undervoltage threshold. With the heater holding the pack at 10 C the minimum stays above 6.8 V. Recommend a transmit inhibit below 5 C battery temperature.</p>"
+    },
+    {
+      "title": "[Demo CubeSat] Thermal vacuum test",
+      "reportName": "Thermal vacuum test",
+      "subsystems": [
+        "Thermal",
+        "EPS",
+        "Structures"
+      ],
+      "body": "<p><em>Fictional sample data for the Demo CubeSat Team (satellite DCS-1), created by Anomaly Closeout.</em></p><h2>Purpose</h2><p>Verify thermal control and function across the orbital temperature range in vacuum.</p><h2>Setup</h2><p>Thermal vacuum chamber below 1e-5 mbar, shroud -20 C to +60 C, eight cycles, thermocouples on battery, hinge and panels.</p><h2>Procedure</h2><ol><li>Pump down and hold for 4 hours.</li><li>Cycle -20 C to +60 C with 2 hour dwells.</li><li>Run functional tests at each dwell, including UHF transmit.</li><li>Log heater duty cycle and hinge deployment at cold dwell.</li></ol><h2>Results</h2><table><tbody><tr><th>Item</th><th>Requirement</th><th>Measured</th><th>Result</th></tr><tr><td>Battery temp at cold dwell</td><td>above 0 C</td><td>-10 C (heater stuck case: +28 C)</td><td>fail, see anomalies</td></tr><tr><td>Heater cycling</td><td>off at 10 C plus or minus 1 C</td><td>10.4 C after fix</td><td>pass</td></tr><tr><td>Solar hinge deploy at -20 C</td><td>90 degrees</td><td>70 degrees before fix, 90 after</td><td>pass after fix</td></tr><tr><td>Bus voltage during transmit at cold</td><td>above 6.5 V</td><td>6.1 V</td><td>fail</td></tr></tbody></table><h2>Conclusions</h2><p>Two thermal issues were found and fixed (thermostat, hinge clearance). The bus voltage sag during transmit at cold dwell links to the EPS bench test findings.</p>"
+    },
+    {
+      "title": "[Demo CubeSat] Vibration test",
+      "reportName": "Vibration test",
+      "subsystems": [
+        "Structures"
+      ],
+      "body": "<p><em>Fictional sample data for the Demo CubeSat Team (satellite DCS-1), created by Anomaly Closeout.</em></p><h2>Purpose</h2><p>Qualify the structure and deployables for launch vibration.</p><h2>Setup</h2><p>Shaker table, random vibration 14 grms for 120 s per axis, sine sweep before and after.</p><h2>Procedure</h2><ol><li>Sine sweep 5 to 2000 Hz at 0.5 g.</li><li>Random vibration on X, Y, Z.</li><li>Repeat sine sweep and compare first mode.</li><li>Inspect fasteners and deploy antenna.</li></ol><h2>Results</h2><table><tbody><tr><th>Check</th><th>Before</th><th>After</th><th>Result</th></tr><tr><td>First mode (Hz)</td><td>182</td><td>179</td><td>pass (under 5 percent shift)</td></tr><tr><td>Fastener torque marks</td><td>aligned</td><td>2 screws backed out 0.5 turn</td><td>fail, fixed with thread locker</td></tr><tr><td>Antenna deploy after vibe</td><td>n/a</td><td>released on 2nd burn</td><td>fail, harness fixed</td></tr></tbody></table><h2>Conclusions</h2><p>Structure passes stiffness criteria. Fastener backout and the antenna burn-wire margin were corrected and re-tested.</p>"
+    },
+    {
+      "title": "[Demo CubeSat] Comms range test",
+      "reportName": "Comms range test",
+      "subsystems": [
+        "Comms"
+      ],
+      "body": "<p><em>Fictional sample data for the Demo CubeSat Team (satellite DCS-1), created by Anomaly Closeout.</em></p><h2>Purpose</h2><p>Measure the UHF link margin and packet loss against elevation.</p><h2>Setup</h2><p>Flight-model radio at 437 MHz, 1 W, rooftop ground station, 2 km line of sight, elevation simulated with a tilting mount.</p><h2>Procedure</h2><ol><li>Transmit 1000 packets at each elevation step.</li><li>Record RSSI and packet loss.</li><li>Repeat at 4800 baud with FEC.</li></ol><h2>Results</h2><table><tbody><tr><th>Elevation (deg)</th><th>9600 baud loss (%)</th><th>4800 baud + FEC loss (%)</th><th>Margin (dB)</th></tr><tr><td>45</td><td>1</td><td>0</td><td>12</td></tr><tr><td>20</td><td>4</td><td>1</td><td>7</td></tr><tr><td>15</td><td>12</td><td>2</td><td>5</td></tr><tr><td>10</td><td>38</td><td>4</td><td>3</td></tr></tbody></table><h2>Conclusions</h2><p>Low elevation multipath dominates at 9600 baud. 4800 baud with FEC keeps loss under 5 percent down to 10 degrees.</p>"
+    }
+  ]
+}

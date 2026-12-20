@@ -1,0 +1,426 @@
+{
+  "team": "Demo CubeSat Team",
+  "satellite": "DCS-1",
+  "label": "anomaly-closeout-sample",
+  "anomalies": [
+    {
+      "sampleId": "S01",
+      "summary": "EPS brownout during UHF transmit in cold soak",
+      "description": "During the thermal vacuum soak at -10 C the bus voltage sagged and the OBC browned out when the UHF transmitter keyed up.",
+      "subsystem": "EPS",
+      "severity": 2,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "Bus voltage fell from 7.4 V to 5.9 V for about 300 ms on transmit key-up; OBC reset.",
+          "conditions": "Thermal vacuum soak, battery pack at -10 C, UHF at 1 W."
+        },
+        "rootCause": {
+          "text": "Battery internal resistance rises at cold temperature, so bus voltage sags under the transmit load and crosses the OBC undervoltage threshold.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Raised battery heater setpoint from 0 C to 10 C and inhibited transmit below a battery temperature of 5 C."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "Bus voltage stays above 6.8 V during 1 W transmit at battery temperature of -10 C ambient with heater on.",
+          "evidenceReport": "EPS bench test",
+          "evidenceAttachment": ""
+        }
+      }
+    },
+    {
+      "sampleId": "S02",
+      "summary": "Reaction wheel saturates during detumble",
+      "description": "The Y-axis reaction wheel reached its speed limit during the detumble simulation and the controller stopped commanding torque.",
+      "subsystem": "ADCS",
+      "severity": 2,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "Wheel speed pinned at 6000 rpm for 40 s while body rate stayed above 3 deg/s.",
+          "conditions": "Hardware-in-the-loop detumble, initial rate 8 deg/s."
+        },
+        "rootCause": {
+          "text": "Detumble gain was tuned for a lower initial rate, so the wheel absorbed all momentum instead of handing off to the magnetorquers.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Added a momentum-dump handoff to the magnetorquers above 80 percent wheel speed and reduced the wheel gain by 30 percent."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "Body rate below 0.5 deg/s within 600 s from 8 deg/s with wheel speed under 5000 rpm.",
+          "evidenceReport": "",
+          "evidenceAttachment": "Attachment: detumble-hil-run-14.csv"
+        }
+      }
+    },
+    {
+      "sampleId": "S03",
+      "summary": "UHF downlink dropouts at low elevation",
+      "description": "Packets were lost repeatedly when the test antenna was pointed below 15 degrees elevation during the range test.",
+      "subsystem": "Comms",
+      "severity": 3,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "Packet loss rose from 1 percent to 38 percent below 15 degrees elevation.",
+          "conditions": "Outdoor range test, 437 MHz, ground station on a rooftop."
+        },
+        "rootCause": {
+          "text": "Ground reflections created multipath fading and the link margin at low elevation was only 2 dB.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Added a 6 dB margin by lowering the data rate from 9600 to 4800 baud and enabling forward error correction."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "Packet loss below 5 percent down to 10 degrees elevation over three passes.",
+          "evidenceReport": "Comms range test",
+          "evidenceAttachment": ""
+        }
+      }
+    },
+    {
+      "sampleId": "S04",
+      "summary": "Battery heater thermostat stuck on",
+      "description": "The battery heater stayed energised after the pack reached its setpoint during the thermal vacuum test.",
+      "subsystem": "Thermal",
+      "severity": 2,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "Heater drew 1.2 W continuously for 90 minutes; pack temperature climbed to 28 C.",
+          "conditions": "Thermal vacuum, heater thermostat in series with MOSFET switch."
+        },
+        "rootCause": {
+          "text": "Mechanical thermostat contacts welded closed after an inrush spike; the MOSFET gate was also left floating at boot.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Replaced the thermostat with a rated part, added a gate pull-down resistor, and added a software over-temperature cutoff at 15 C."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "Heater cycles off at 10 C plus or minus 1 C across five thermal cycles, cutoff verified at 15 C.",
+          "evidenceReport": "Thermal vacuum test",
+          "evidenceAttachment": ""
+        }
+      }
+    },
+    {
+      "sampleId": "S05",
+      "summary": "Flash corruption after watchdog reset",
+      "description": "The flight software configuration block was unreadable after a watchdog reset during a write.",
+      "subsystem": "Software",
+      "severity": 2,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "CRC mismatch on the config block after the third forced watchdog reset.",
+          "conditions": "Fault injection: reset forced mid-write."
+        },
+        "rootCause": {
+          "text": "Config block was rewritten in place, so a reset during the write left a half-written block with no valid copy.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Switched to double-buffered writes with a sequence number and CRC; boot picks the newest valid copy."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "100 forced resets mid-write produce zero unreadable config blocks.",
+          "evidenceReport": "",
+          "evidenceAttachment": "Attachment: fault-injection-100-resets.log"
+        }
+      }
+    },
+    {
+      "sampleId": "S06",
+      "summary": "Antenna deploy burn-wire failed on first attempt",
+      "description": "The antenna did not release on the first burn-wire command during deployment testing.",
+      "subsystem": "Structures",
+      "severity": 2,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "Antenna remained stowed after a 5 s burn; released on the second 5 s burn.",
+          "conditions": "Ambient deployment test, 3.3 V rail."
+        },
+        "rootCause": {
+          "text": "Burn-wire resistor current was limited by a long thin harness; the nylon line only heated enough to release after a second cycle.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Shortened and thickened the harness and extended the burn to 10 s with automatic retry up to three times."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "Release within 10 s on 20 of 20 trials, including at -10 C.",
+          "evidenceReport": "Vibration test",
+          "evidenceAttachment": ""
+        }
+      }
+    },
+    {
+      "sampleId": "S07",
+      "summary": "Sun sensor glint false readings",
+      "description": "The coarse sun sensor reported a sun vector when only a reflective bench surface was in view.",
+      "subsystem": "ADCS",
+      "severity": 3,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "Sun vector reported at 40 degrees while the lamp was off.",
+          "conditions": "Bench test near a polished aluminium plate."
+        },
+        "rootCause": {
+          "text": "Specular reflection from the bench surface entered the sensor field of view; the algorithm had no albedo rejection.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Added an intensity-ratio check between sensor faces and rejected readings that fail it."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "No false sun vector in 50 trials with a reflective plate and lamp off.",
+          "evidenceReport": "",
+          "evidenceAttachment": "Attachment: sun-sensor-glint-trials.csv"
+        }
+      }
+    },
+    {
+      "sampleId": "S08",
+      "summary": "Magnetorquer polarity reversed",
+      "description": "The Z magnetorquer produced torque in the opposite direction to the command.",
+      "subsystem": "ADCS",
+      "severity": 2,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "Commanded +Z dipole produced a measured -Z field in the Helmholtz cage.",
+          "conditions": "Helmholtz cage test."
+        },
+        "rootCause": {
+          "text": "The coil leads were swapped at the connector during harness assembly.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Re-terminated the harness, added a polarity check to the acceptance procedure and keyed the connector."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "Measured field sign matches command on all three axes.",
+          "evidenceReport": "",
+          "evidenceAttachment": "Attachment: helmholtz-polarity-check.pdf"
+        }
+      }
+    },
+    {
+      "sampleId": "S09",
+      "summary": "Thermal gradient warps solar panel hinge",
+      "description": "A hinge stiffened and the panel deployed partially after thermal cycling.",
+      "subsystem": "Thermal",
+      "severity": 3,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "Panel opened to 70 degrees instead of 90 after cold soak.",
+          "conditions": "Thermal cycling, -20 C to +60 C, 10 cycles."
+        },
+        "rootCause": {
+          "text": "Differential contraction between the aluminium hinge and the fibreglass panel closed the hinge clearance at cold.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Increased hinge clearance by 0.15 mm and changed the lubricant to a low-temperature grade."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "Full 90 degree deployment on 10 of 10 trials across the cycle range.",
+          "evidenceReport": "Thermal vacuum test",
+          "evidenceAttachment": ""
+        }
+      }
+    },
+    {
+      "sampleId": "S10",
+      "summary": "GPS cold-start timeout",
+      "description": "The GPS receiver failed to acquire a fix within the 15 minute limit in the lab.",
+      "subsystem": "Software",
+      "severity": 3,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "No fix after 15 minutes.",
+          "conditions": "Outdoor test with a cold start and no almanac."
+        },
+        "rootCause": {
+          "text": "The firmware reset the receiver every 5 minutes, which discarded the almanac download that needs about 12.5 minutes.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Removed the periodic reset and lengthened the cold-start timeout to 30 minutes."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "Fix acquired within 30 minutes on five cold starts.",
+          "evidenceReport": "",
+          "evidenceAttachment": "Attachment: gps-cold-start-log.txt"
+        }
+      }
+    },
+    {
+      "sampleId": "S11",
+      "summary": "Camera I2C bus lockup",
+      "description": "The I2C bus stopped responding after a camera power cycle and hung the OBC.",
+      "subsystem": "Software",
+      "severity": 3,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "SDA held low; OBC bus read timed out.",
+          "conditions": "Repeated camera power cycling."
+        },
+        "rootCause": {
+          "text": "The camera released power while mid-transaction and held SDA low; the driver had no bus-clear recovery.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Added a nine-clock bus-clear recovery and a transaction timeout in the driver."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "200 camera power cycles with zero bus hangs.",
+          "evidenceReport": "",
+          "evidenceAttachment": "Attachment: i2c-power-cycle-200.log"
+        }
+      }
+    },
+    {
+      "sampleId": "S12",
+      "summary": "Structure fastener backed out after vibration",
+      "description": "Two panel screws loosened after the random vibration test.",
+      "subsystem": "Structures",
+      "severity": 2,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "Two M2 screws had 0.5 turn of backout after the test.",
+          "conditions": "Random vibration, 14 grms, three axes."
+        },
+        "rootCause": {
+          "text": "No thread locker or locking feature was used and the preload was low.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Applied thread locker, specified torque with a witness mark, and added a post-test inspection step."
+        },
+        "verification": {
+          "method": "inspection",
+          "passCriteria": "No loosening after repeat vibration; witness marks aligned.",
+          "evidenceReport": "Vibration test",
+          "evidenceAttachment": ""
+        }
+      }
+    },
+    {
+      "sampleId": "S13",
+      "summary": "Flight software clock drift",
+      "description": "The onboard clock drifted more than the allowed amount over a long run.",
+      "subsystem": "Software",
+      "severity": 4,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "Clock fell 1.8 s behind over 24 hours.",
+          "conditions": "Soak run at room temperature."
+        },
+        "rootCause": {
+          "text": "The oscillator was uncompensated and the timer used integer rounding that dropped a fraction each tick.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Used a drift-corrected tick scale and added a periodic sync against the ground station."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "Drift under 0.2 s over 24 hours.",
+          "evidenceReport": "",
+          "evidenceAttachment": "Attachment: clock-drift-24h.csv"
+        }
+      }
+    },
+    {
+      "sampleId": "S14",
+      "summary": "Propulsion valve leak on cold-gas test article",
+      "description": "The cold-gas valve leaked past its seat on the test article during a hold test.",
+      "subsystem": "Propulsion",
+      "severity": 2,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "Pressure fell from 8.0 to 7.4 bar over 10 minutes.",
+          "conditions": "Cold-gas hold test, nitrogen, ambient."
+        },
+        "rootCause": {
+          "text": "A burr on the valve seat prevented sealing; the seat had been machined without a deburr step.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Replaced the seat, added a deburr and inspection step, and added a hold test to acceptance."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "Pressure loss below 0.05 bar over 10 minutes.",
+          "evidenceReport": "",
+          "evidenceAttachment": "Attachment: cold-gas-hold-test.pdf"
+        }
+      }
+    },
+    {
+      "sampleId": "S15",
+      "summary": "Telemetry gaps in beacon after reset",
+      "description": "The beacon sent empty frames for the first 20 seconds after an OBC reset.",
+      "subsystem": "Comms",
+      "severity": 4,
+      "closed": true,
+      "closeout": {
+        "detect": {
+          "observed": "Beacon frames had zeros for sensor fields.",
+          "conditions": "After watchdog reset."
+        },
+        "rootCause": {
+          "text": "Telemetry buffer was cleared on boot and the beacon started before the first sensor sample.",
+          "evidenceLinks": []
+        },
+        "corrective": {
+          "text": "Delayed the beacon start until the first full sample completed."
+        },
+        "verification": {
+          "method": "test",
+          "passCriteria": "No empty frames across 20 resets.",
+          "evidenceReport": "",
+          "evidenceAttachment": "Attachment: beacon-reset-frames.log"
+        }
+      }
+    },
+    {
+      "sampleId": "S16",
+      "summary": "EPS bus voltage drops to 6.1 V when UHF transmitter keys up",
+      "description": "During the thermal vacuum soak the EPS bus voltage dropped to 6.1 V when the UHF transmitter keyed up. The OBC did not reset this time but telemetry shows a sag lasting about 250 ms.",
+      "subsystem": "EPS",
+      "severity": 2,
+      "closed": false,
+      "closeout": {
+        "detect": {
+          "observed": "Bus voltage dropped to 6.1 V for about 250 ms when UHF keyed up.",
+          "conditions": "Thermal vacuum soak at -10 C, 1 W transmit."
+        }
+      }
+    }
+  ]
+}
