@@ -40,7 +40,8 @@ resolver.define('saveStep', async ({ payload, context }) => {
     const accountId = context.accountId;
     if (!accountId) throw new StepError('Sign in to Jira to record closeout steps.');
     const existing = await getCloseout(issue.id);
-    const { record, summaryText } = applyStep(existing, payload && payload.step, payload && payload.data, { accountId });
+    const { record, summaryText, changed } = applyStep(existing, payload && payload.step, payload && payload.data, { accountId });
+    if (!changed) return { ...view(record), started: true, unchanged: true, warnings: [] };
     await putCloseout(issue.id, record);
 
     const warnings = [];

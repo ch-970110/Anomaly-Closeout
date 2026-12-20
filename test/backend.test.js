@@ -43,6 +43,15 @@ test('audit comment truncates to 200 chars', () => {
   assert.match(c, /^\[Closeout\] Root cause recorded by Ada: y{200}…$/);
 });
 
+test('applyStep reports unchanged when the same data is saved again', () => {
+  const first = applyStep(null, 'corrective', { text: 'Fix' }, ctx);
+  assert.equal(first.changed, true);
+  const again = applyStep(first.record, 'corrective', { text: ' Fix ' }, ctx);
+  assert.equal(again.changed, false);
+  assert.equal(again.record.history.length, 1, 'no extra history entry');
+  assert.equal(applyStep(first.record, 'corrective', { text: 'Other fix' }, ctx).changed, true);
+});
+
 // ---- validator
 test('validator: no record blocks', async () => {
   const r = await requireEvidence({ issue: { id: '1', key: 'DCS-1' } });

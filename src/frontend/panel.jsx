@@ -81,6 +81,7 @@ function App() {
   const setFromEvent = (k) => (e) => set(k)(e?.target?.value ?? '');
 
   const save = async () => {
+    if (saving) return; // ignore a double click while a save is in flight
     setSaving(true);
     setMessage(null);
     try {
@@ -90,7 +91,9 @@ function App() {
       setForm(formFromRecord(res.record));
       const label = STEPS.find((s) => s.id === active).label;
       const warn = (res.warnings || []).join(' ');
-      setMessage({ appearance: warn ? 'warning' : 'success', text: `${label} saved and added to the audit trail.${warn ? ' ' + warn : ''}` });
+      setMessage(res.unchanged
+        ? { appearance: 'information', text: `${label}: no changes to save.` }
+        : { appearance: warn ? 'warning' : 'success', text: `${label} saved and added to the audit trail.${warn ? ' ' + warn : ''}` });
       setActive(firstOpenStep(res.steps));
     } catch (e) {
       setMessage({ appearance: 'error', text: `Save failed: ${e?.message || e}` });

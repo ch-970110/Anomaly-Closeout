@@ -62,8 +62,21 @@ function applyStep(existing, step, data, { accountId, now = new Date() }) {
       throw new StepError(`Unknown step "${step}".`);
   }
   r.version = 1;
+  // A save that changes nothing (double click, Save pressed twice) must not add
+  // history or a second audit comment: the audit trail is the product.
+  const prev = existing ? content(existing, step) : null;
+  if (prev && prev === content(r, step)) {
+    return { record: existing, summaryText, changed: false };
+  }
   r.history = (r.history || []).concat({ step, by: accountId, at }).slice(-50);
-  return { record: r, summaryText };
+  return { record: r, summaryText, changed: true };
+}
+
+/** The user-entered part of a step, without who/when, for change detection. */
+function content(record, step) {
+  const { recordedBy, recordedAt, verifiedBy, ...rest } = record[step] || {};
+  const extra = step === 'detect' ? { subsystem: record.subsystem, severity: record.severity } : {};
+  return JSON.stringify({ ...rest, ...extra, by: step === 'verification' ? verifiedBy : undefined });
 }
 
 function auditComment(step, displayName, summaryText) {

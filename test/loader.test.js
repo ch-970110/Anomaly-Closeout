@@ -100,6 +100,19 @@ test('panel: save step writes record, labels and audit comment; errors are reada
   assert.match(noIssue.error, /opened on a Jira issue/);
 });
 
+test('panel: saving the same step twice posts one audit comment', async () => {
+  const comments = [];
+  mock.on('GET', '/rest/api/3/myself', () => ({ body: { displayName: 'Ada' } }));
+  mock.on('POST', '/rest/api/3/issue/57/comment', (b) => { comments.push(b); return { status: 201, body: {} }; });
+  const context = { accountId: 'acc-9', extension: { issue: { id: '57' } } };
+  const data = { method: 'test', evidenceLink: 'Attachment: log.csv', verifiedDate: '2026-12-20' };
+  await call(panel.handler, 'saveStep', { step: 'verification', data }, context);
+  const second = await call(panel.handler, 'saveStep', { step: 'verification', data }, context);
+  assert.equal(comments.length, 1);
+  assert.equal(second.unchanged, true);
+  assert.equal(mock.store.get('closeout:57').history.length, 1);
+});
+
 test('panel: comment failure still saves, with a warning', async () => {
   mock.on('GET', '/rest/api/3/myself', () => ({ status: 500, body: {} }));
   const context = { accountId: 'acc-9', extension: { issue: { id: '56' } } };
