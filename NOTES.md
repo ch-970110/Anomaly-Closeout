@@ -2,6 +2,13 @@
 
 Decisions, deviations from the build spec, and open questions. Newest first.
 
+## 2026-12-20: who owns the Forge app
+- **Chase registers and owns the Forge app** (`forge register` from Chase's Atlassian account). This changes section 2/2b of the build spec, where A (Jonathan) owned it.
+- Chase commits the real `app.id` in `manifest.yml`. **Jonathan must not run `forge register`**: a second register creates a second app, and only one App ID goes on the Devpost form.
+- Chase adds Jonathan as a contributor in the Developer Console, so Jonathan can deploy to his own development environment with his own `forge login`.
+- The Developer Console steps in M8 (turn on sharing, copy the **installation link** and **App ID**) are Chase's. Chase keeps the app deployed and the account active through judging (Jan 5 to Feb 3, 2027; winners around Feb 15, 2027).
+- Each person tests on their own `forge site provision` site; production deploys go through Chase.
+
 ## 2026-12-20: checked against developer.atlassian.com
 - **Rovo action payload (was open question 1): settled.** Inputs arrive at the top level of the payload; on an issue view, `payload.context.jira` holds `issueKey`, `issueId`, `projectKey` and `url`. The docs warn that inputs are filled in by the LLM and can be wrong, while the context is deterministic. `issueKeyFrom()` now uses the input only if it is a well-formed key, then falls back to `context.jira.issueKey`, then to the key in `context.jira.url`. Covered by a test.
 - **Panel icon (was open question 2): settled.** `icon: resource:<resource key>;<relative path>` is the documented syntax for UI Kit, so `resource:icons;closeout.svg` is correct.
