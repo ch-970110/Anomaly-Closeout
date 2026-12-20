@@ -1,0 +1,11 @@
+{
+  "name": "anomaly-closeout",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Forge app: Detect, Root cause, Corrective action, Verification closeout for hardware test anomalies, with a Rovo investigator agent.",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "license": "UNLICENSED"
+}
