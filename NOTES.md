@@ -2,6 +2,12 @@
 
 Decisions, deviations from the build spec, and open questions. Newest first.
 
+## 2026-12-21: agent links, named history, recurrence (tested on fakes, not yet on a live site)
+- **Links the agent cites use the site's own URL.** Issue links were built from `issue.self`, and Confluence links from the search response's `_links.base`. Through Forge these may be API gateway URLs (`https://api.atlassian.com/ex/...`) that don't open for a person. `src/lib/site.js` now gets the site from `GET /rest/api/3/serverInfo` (`baseUrl`; needs no scope), then from the issue open in Rovo, and moves any gateway URL onto it. If the site can't be found, the link is left out rather than broken. The sample loader uses the same helper for the report links it saves as verification evidence.
+- **The panel's History shows who did each step** (UI Kit `User`), and the Verification step shows who last verified and a link to the evidence. Only `https://` evidence becomes a link.
+- **find-similar-anomalies returns `pattern`.** `recurring` is true when a closed anomaly in the same subsystem matched on symptom keywords; a subsystem-only match doesn't count. The prompt tells the agent to call it a possible recurrence and to check whether the earlier corrective action holds.
+- No manifest change, so no reinstall: `forge deploy` is enough.
+
 ## 2026-12-20: two fixes found in code review (tested on fakes, not yet on a live site)
 - **Saving a step now needs Jira's Edit issues permission on that issue.** Forge storage has no Jira permissions, so a view-only user could complete the closeout and open the closure gate, with no audit comment. `saveStep` asks `GET /rest/api/3/mypermissions?issueId=…&permissions=EDIT_ISSUES` as the user before writing, and saves nothing if the answer is no or the check fails. Scope `read:jira-work` covers it, so no reinstall is needed.
 - **Loading sample data again now retries closing past anomalies that are still open.** Before, a rerun skipped every existing issue, so a workflow problem on the first run left the agent with no closed anomalies to search.

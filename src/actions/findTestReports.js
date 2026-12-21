@@ -4,6 +4,7 @@ const { getSetting } = require('../lib/store');
 const { extractKeywords, escapeJql } = require('../lib/keywords');
 const { SUBSYSTEMS } = require('../lib/closeout');
 const { input, trunc, logPayloadOnce } = require('./common');
+const { siteUrl, publicUrl, isGatewayUrl } = require('../lib/site');
 
 const MAX = 6;
 
@@ -31,12 +32,13 @@ async function findTestReports(payload) {
   try {
     let out = await run(spaceKey);
     if (!out.results.length && spaceKey) out = await run(null); // widen to site-wide
+    const site = out.results.some((r) => isGatewayUrl(r.url)) ? await siteUrl({ context: payload && payload.context }) : '';
     return {
       subsystem,
       keywordsUsed: keywords,
       scope: spaceKey ? `space ${spaceKey} first, then site-wide if empty` : 'site-wide',
       queryUsed: out.cql,
-      results: out.results.map((r) => ({ title: r.title, url: r.url, excerpt: trunc(r.excerpt, 300) })),
+      results: out.results.map((r) => ({ title: r.title, url: publicUrl(r.url, site) || undefined, excerpt: trunc(r.excerpt, 300) })),
       note: out.results.length ? undefined : 'No Confluence test reports matched. Say so; do not invent reports.',
     };
   } catch (e) {

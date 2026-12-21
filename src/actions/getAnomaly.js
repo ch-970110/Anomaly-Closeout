@@ -3,7 +3,8 @@ const jira = require('../lib/jira');
 const { getCloseout } = require('../lib/store');
 const { adfToText } = require('../lib/adf');
 const { missingSteps, SUBSYSTEMS } = require('../lib/closeout');
-const { issueKeyFrom, trunc, siteBase, logPayloadOnce } = require('./common');
+const { issueKeyFrom, trunc, logPayloadOnce } = require('./common');
+const { siteUrl } = require('../lib/site');
 
 function subsystemFromLabels(labels) {
   const l = (labels || []).find((x) => /^subsystem-/.test(x));
@@ -27,9 +28,10 @@ async function getAnomaly(payload) {
   let closeout = null;
   try { closeout = await getCloseout(issue.id); } catch (e) { console.error('get-anomaly kvs', e.message); }
   const c = closeout || {};
+  const site = await siteUrl({ context: payload && payload.context, hints: [issue.self] });
   return {
     key: issue.key,
-    url: `${siteBase(issue.self)}/browse/${issue.key}`,
+    url: site ? `${site}/browse/${issue.key}` : undefined,
     project: f.project && f.project.key,
     summary: f.summary || '',
     description: trunc(adfToText(f.description), 2000),

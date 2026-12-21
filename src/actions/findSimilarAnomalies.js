@@ -4,10 +4,12 @@ const { getCloseout } = require('../lib/store');
 const { adfToText } = require('../lib/adf');
 const { extractKeywords, searchText, escapeJql } = require('../lib/keywords');
 const { subsystemLabel } = require('../lib/closeout');
-const { input, issueKeyFrom, trunc, siteBase, logPayloadOnce } = require('./common');
+const { input, issueKeyFrom, trunc, logPayloadOnce } = require('./common');
+const { siteUrl } = require('../lib/site');
 const { subsystemFromLabels } = require('./getAnomaly');
 
 const MAX = 10;
+const SUBSYSTEM_ONLY = 'same subsystem only'; // matches the subsystem, not the symptoms
 
 /** Build the fallback ladder of JQL queries, strictest first. Exported for tests. */
 function buildQueries({ projectKey, subsystem, keywords, excludeKey }) {
@@ -21,7 +23,7 @@ function buildQueries({ projectKey, subsystem, keywords, excludeKey }) {
   if (sub && all) q.push({ name: 'same subsystem, all keywords', jql: `${base} AND ${sub} AND text ~ "${all}"${order}` });
   if (sub && any && words.length > 1) q.push({ name: 'same subsystem, any keyword', jql: `${base} AND ${sub} AND ${any}${order}` });
   if (any) q.push({ name: 'any subsystem, any keyword', jql: `${base} AND ${any}${order}` });
-  if (sub) q.push({ name: 'same subsystem only', jql: `${base} AND ${sub}${order}` });
+  if (sub) q.push({ name: SUBSYSTEM_ONLY, jql: `${base} AND ${sub}${order}` });
   return q;
 }
 
@@ -30,6 +32,21 @@ function rank(results, keywords, strategies) {
   const order = new Map(strategies.map((s, i) => [s, i]));
   const overlap = (s) => (keywords || []).filter((k) => String(s || '').toLowerCase().includes(k)).length;
   return results.slice().sort((a, b) => (order.get(a.matchedBy) - order.get(b.matchedBy)) || (overlap(b.summary) - overlap(a.summary)));
+}
+
+/**
+ * Is this a repeat? A closed anomaly in the same subsystem that matched on symptom
+ * keywords suggests the earlier corrective action did not hold. Exported for tests.
+ */
+function recurrence(results, subsystem, key) {
+  const sub = String(subsystem || '').toLowerCase();
+  const bySymptom = results.filter((r) => r.matchedBy !== SUBSYSTEM_ONLY);
+  const same = sub ? bySymptom.filter((r) => String(r.subsystem || '').toLowerCase() === sub).map((r) => r.key) : [];
+  const other = bySymptom.map((r) => r.key).filter((k) => !same.includes(k));
+  const note = same.length
+    ? `${same.join(', ')} ${same.length === 1 ? 'is a closed anomaly' : 'are closed anomalies'} in the same subsystem (${subsystem}) with matching symptoms. Treat ${key} as a possible recurrence: check whether that corrective action was applied and still holds.`
+    : 'No closed anomaly in the same subsystem matched these symptoms, so this does not look like a repeat.';
+  return { recurring: same.length > 0, sameSubsystemSymptomMatches: same, otherSubsystemSymptomMatches: other, note };
 }
 
 async function findSimilarAnomalies(payload) {
@@ -65,13 +82,13 @@ async function findSimilarAnomalies(payload) {
     }
   }
 
-  const base = siteBase(issue.self);
+  const base = await siteUrl({ context: payload && payload.context, hints: [issue.self] });
   const results = await Promise.all([...seen.values()].map(async (h) => {
     let c = null;
     try { c = await getCloseout(h.id); } catch (_) { /* skip */ }
     return {
       key: h.key,
-      url: `${base}/browse/${h.key}`,
+      url: base ? `${base}/browse/${h.key}` : undefined,
       summary: h.fields && h.fields.summary,
       subsystem: (c && c.subsystem) || subsystemFromLabels(h.fields && h.fields.labels),
       matchedBy: h.matchedBy,
@@ -88,8 +105,9 @@ async function findSimilarAnomalies(payload) {
     keywordsUsed: keywords,
     queryUsed: tried,
     results: ranked,
+    pattern: recurrence(ranked, subsystem, key),
     note: ranked.length ? undefined : 'No closed anomalies matched. History is thin; reason from first principles and say so.',
   };
 }
 
-module.exports = { findSimilarAnomalies, buildQueries, rank };
+module.exports = { findSimilarAnomalies, buildQueries, rank, recurrence };

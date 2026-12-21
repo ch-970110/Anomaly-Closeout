@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Button, DatePicker, Heading, Inline, Label, Lozenge, ProgressTracker, SectionMessage,
-  Select, Spinner, Stack, Text, TextArea, Textfield,
+  Button, DatePicker, Heading, Inline, Label, Link, Lozenge, ProgressTracker, SectionMessage,
+  Select, Spinner, Stack, Text, TextArea, Textfield, User,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
@@ -54,6 +54,12 @@ function firstOpenStep(steps) {
 }
 
 const HISTORY_LABEL = { detect: 'Detect', rootCause: 'Root cause', corrective: 'Corrective action', verification: 'Verification' };
+const formatWhen = (at) => {
+  const d = new Date(at);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+};
+// Only plain https links become clickable (never javascript: or other schemes).
+const isWebLink = (s) => /^https:\/\/\S+$/.test(String(s || ''));
 
 function App() {
   const [state, setState] = useState(null); // resolver view
@@ -193,6 +199,16 @@ function App() {
           <Label labelFor="verifiedDate">Verified date</Label>
           <DatePicker id="verifiedDate" value={form.verifiedDate} onChange={set('verifiedDate')} />
           <Text>Saving records you as the verifier.</Text>
+          {state.record?.verification?.verifiedBy && (
+            <Inline space="space.050" alignBlock="center" shouldWrap>
+              <Text>Last verified by</Text>
+              <User accountId={state.record.verification.verifiedBy} />
+              <Text>{`on ${state.record.verification.verifiedDate}`}</Text>
+            </Inline>
+          )}
+          {isWebLink(state.record?.verification?.evidenceLink) && (
+            <Text><Link href={state.record.verification.evidenceLink} openNewTab>Open the recorded verification evidence</Link></Text>
+          )}
         </Stack>
       )}
 
@@ -210,7 +226,11 @@ function App() {
         <Stack space="space.050">
           <Heading size="xsmall">History</Heading>
           {state.record.history.slice(-6).reverse().map((h, i) => (
-            <Text key={i}><Lozenge>{HISTORY_LABEL[h.step] || h.step}</Lozenge> {new Date(h.at).toLocaleString()}</Text>
+            <Inline key={i} space="space.100" alignBlock="center" shouldWrap>
+              <Lozenge>{HISTORY_LABEL[h.step] || h.step}</Lozenge>
+              {h.by ? <User accountId={h.by} /> : <Text>Unknown user</Text>}
+              <Text>{formatWhen(h.at)}</Text>
+            </Inline>
           ))}
         </Stack>
       )}

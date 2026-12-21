@@ -31,12 +31,6 @@ const trunc = (s, n) => {
   return t.length > n ? t.slice(0, n) + '…' : t;
 };
 
-function siteBase(issueSelf) {
-  // issue.self is like https://<site>/rest/api/3/issue/10001
-  const m = String(issueSelf || '').match(/^(https:\/\/[^/]+)/);
-  return m ? m[1] : '';
-}
-
 function logPayloadOnce(name, payload) {
   // M1 note: logs the shape (keys only, no content) so NOTES.md can record where inputs arrive.
   try {
@@ -45,4 +39,4 @@ function logPayloadOnce(name, payload) {
   } catch (_) { /* ignore */ }
 }
 
-module.exports = { input, issueKeyFrom, trunc, siteBase, logPayloadOnce };
+module.exports = { input, issueKeyFrom, trunc, logPayloadOnce };

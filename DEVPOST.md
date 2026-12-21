@@ -8,9 +8,9 @@ University CubeSat and rocketry teams log every test anomaly in Jira, then close
 
 ## What it does
 - **Anomaly Closeout issue panel:** a four-step closeout (Detect, Root cause, Corrective action, Verification) with subsystem, severity, method, pass criteria, evidence link and verified date. A live "Ready to close / Not ready to close: missing …" banner.
-- **Audit trail:** every save records who and when (server side, not from the browser) and posts a `[Closeout] … recorded by …` Jira comment.
+- **Audit trail:** every save records who and when (server side, not from the browser) and posts a `[Closeout] … recorded by …` Jira comment. The panel's history shows each step with the person's name.
 - **Closure gate:** a Jira workflow validator blocks the transition to Done until the closeout is complete and verification evidence is attached. It fails closed.
-- **Anomaly Investigator (Rovo agent):** three read-only actions (Get anomaly, Find similar anomalies, Find test reports). The agent answers in a fixed engineering format: ranked causes with confidence and evidence links, a corrective action, a verification test with measurable pass criteria, and what it couldn't find. It never invents issue keys or links.
+- **Anomaly Investigator (Rovo agent):** three read-only actions (Get anomaly, Find similar anomalies, Find test reports). The agent answers in a fixed engineering format: ranked causes with confidence and evidence links, a corrective action, a verification test with measurable pass criteria, and what it couldn't find. It never invents issue keys or links, and it flags a possible recurrence when a closed anomaly in the same subsystem shares the symptoms.
 - **One-click sample data:** a project page loads a fictional "Demo CubeSat Team" history (15 closed anomalies, 1 open, 4 Confluence test reports), so anyone can try the full story on an empty site. It's idempotent.
 
 ## How we built it
@@ -22,7 +22,7 @@ Forge app, Node.js 22 runtime, UI Kit (`@forge/react`).
 - **Rovo agent** (`rovo:agent`) with **3 actions** (`action`, `actionVerb: GET`)
 - **Jira REST API**: enhanced JQL search (`/rest/api/3/search/jql`), issues, comments (ADF), labels, transitions
 - **Confluence REST API**: CQL search, v2 spaces and pages
-- One shared `missingSteps()` function drives the panel banner and the validator, so they can never disagree. 40 automated tests run the backend against fakes of the Forge APIs.
+- One shared `missingSteps()` function drives the panel banner and the validator, so they can never disagree. 54 automated tests run the backend against fakes of the Forge APIs.
 
 ## Challenges
 - Making search work on any anomaly, not only the demo: keyword extraction with a domain boost, plus a JQL fallback ladder (same subsystem with all keywords, then any keyword, then subsystem only) that reports which queries it used, so the agent can be honest about its evidence.
