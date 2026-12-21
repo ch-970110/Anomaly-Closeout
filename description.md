@@ -16,8 +16,18 @@ Full spec: `BUILD.md`. Detailed plan, phases and history: `PLAN.md`. Judge steps
 - **Chase owns the Forge app** (App ID `240de685-1f75-4d53-8ad5-772d7f0cf9f7`). **Don't run `forge register`.**
 - It's deployed to the **development** environment on `one-atlas-b8i8p.atlassian.net`, in Jira and Confluence. The Jira space is "Anomaly Closeout" (key **AC**); the Confluence space is **ENGS**.
 - **Passed live:** the panel (all 4 steps, comments, green banner), the agent (all 3 actions ran), the sample load and the no-duplicates reload, and the agent on AC-17 citing AC-2 and the EPS bench test page. Robustness: 3 new anomalies plus a 5,000+ character description all passed.
-- **Phases:** 0, 1 and 2 are done (Sun Dec 20). Phases 3–5 have not started.
+- **Phases:** 0, 1 and 2 are done. Phases 3–5 have not started.
 - **Confirmed live on Sun Dec 20, deployed from `main` at `c17ed34`:** saving a step unchanged posts no comment (fixed in PR 5: storage reorders keys). The closure gate is on the AC workflow's Done transition: it blocked AC-22 with "Missing: …" and let it through once all 4 steps were recorded (PR 6: the validator needed `projectTypes` for team-managed). The view-only permission check from PR 4 is not yet tested with a second user.
+
+- **Also confirmed live early Mon Dec 21 (`main` at `130d2d4`):** Jonathan's PR 7 works. History shows names and avatars. The agent links AC-2 at `https://one-atlas-b8i8p.atlassian.net/browse/AC-2` and flags AC-17 as a possible recurrence of AC-2. PR 9 stopped a false recurrence: AC-23, a reaction wheel squeal, is no longer called a repeat of AC-3. A recurrence now needs 3 shared search words.
+
+## Status at Mon Dec 21, ~1 AM PT (Chase going to sleep). Start here, Jonathan
+The dev site is done. **Phase 3 is next and urgent.** Its target was Mon 6 AM PT. The hard deadline is Tue 12:00 PM PT.
+1. **Chase** (when he wakes): `forge deploy -e production`. In the Developer Console, turn on Distribution and copy the install link (record it in `DEVPOST.md`), and rename the app from "Anamoly". Jonathan can't do these until Chase adds him as a contributor.
+2. **Jonathan:** once you have the link, install it on **your own** site (Jira + Confluence) and follow `TESTING.md` word for word, like a judge. Report anything that breaks with `forge logs -n 50`. Also test the view-only permission check with a second user.
+3. **Either of you, now:** draft `VIDEO_SCRIPT.md` (under 5:00, public YouTube upload). Suggested recording: on Jonathan's production install, which has no "Dev" badge.
+4. **Still undecided:** who submits and who records the video. Decide today.
+5. On Jira's "What kind of work do you do?" onboarding screen: answer it once per account, or issue links open onto it. This is not our bug.
 
 ## Open items (in priority order)
 1. ~~Deploy and re-check duplicate comments~~ Done Sun Dec 20.
