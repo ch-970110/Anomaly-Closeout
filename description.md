@@ -16,13 +16,14 @@ Full spec: `BUILD.md`. Detailed plan, phases and history: `PLAN.md`. Judge steps
 - **Chase owns the Forge app** (App ID `240de685-1f75-4d53-8ad5-772d7f0cf9f7`). **Don't run `forge register`.**
 - It's deployed to the **development** environment on `one-atlas-b8i8p.atlassian.net`, in Jira and Confluence. The Jira space is "Anomaly Closeout" (key **AC**); the Confluence space is **ENGS**.
 - **Passed live:** the panel (all 4 steps, comments, green banner), the agent (all 3 actions ran), the sample load and the no-duplicates reload, and the agent on AC-17 citing AC-2 and the EPS bench test page. Robustness: 3 new anomalies plus a 5,000+ character description all passed.
-- **Phases:** 0 and 1 are done; Phase 2 has started; Phases 3–5 haven't started.
+- **Phases:** 0, 1 and 2 are done (Sun Dec 20). Phases 3–5 have not started.
+- **Confirmed live on Sun Dec 20, deployed from `main` at `c17ed34`:** saving a step unchanged posts no comment (fixed in PR 5: storage reorders keys). The closure gate is on the AC workflow's Done transition: it blocked AC-22 with "Missing: …" and let it through once all 4 steps were recorded (PR 6: the validator needed `projectTypes` for team-managed). The view-only permission check from PR 4 is not yet tested with a second user.
 
 ## Open items (in priority order)
-1. **Deploy the latest `main`** (`forge deploy`; Chase may have done it). Then check: on AC-1, press *Save Verification* without changing anything. It should say "no changes to save" and post **no** new comment. If a comment still appears, it's a real bug: write a failing test for `applyStep` in `src/lib/steps.js` first.
+1. ~~Deploy and re-check duplicate comments~~ Done Sun Dec 20.
 2. **Decide the submitter and the video owner** (Chase + Jonathan). This was due Sun 8 PM PT, so it's overdue; do it first.
-3. **Validator (Phase 2):** add it to the AC workflow's transition to Done (`TESTING.md` §7). Check that it blocks an incomplete issue with "Missing: …" and lets a complete one through.
-4. **`TESTING.md`:** change the wording to match the real Jira screens.
+3. ~~Validator~~ Done Sun Dec 20 on AC (team-managed). The company-managed steps in `TESTING.md` §7 are still unchecked.
+4. **`TESTING.md`:** §7 team-managed steps now match the live site. The rest still needs a word-for-word pass during the clean-site test.
 5. **Robustness cases still to run:** no Confluence space, quotes in the text, a non-anomaly issue, and a user without permission. Also check that the report link in the agent's answer opens the ENGS page.
 6. **`VIDEO_SCRIPT.md`** (Jonathan): it's referenced but missing. Under 5:00, English, no third-party logos or music, uploaded to YouTube as **public**.
 7. **Chase only:** add Jonathan as a contributor in the Developer Console, and rename the app from "Anamoly" to "Anomaly Closeout".
