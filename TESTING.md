@@ -36,7 +36,7 @@ What gets created (all fictional, for "Demo CubeSat Team", satellite DCS-1):
 1. With the issue open, open **Rovo chat** (the Rovo button at the top right of Jira).
 2. Choose the agent **Anomaly Investigator** (search the agent list if it isn't shown).
 3. Press **Investigate this anomaly** (or type "Investigate DCS-16", using your issue key).
-4. The agent calls three read-only actions: Get anomaly, Find similar anomalies and Find test reports. It answers with a summary, ranked likely root causes with links to past anomalies and the EPS bench test page, a corrective action, a verification test with pass criteria, and what it couldn't find.
+4. The agent calls three read-only actions: Get anomaly, Find similar anomalies and Find test reports. It answers with a summary, ranked likely root causes with links to past anomalies and the EPS bench test page, a corrective action, a verification test with pass criteria, and what it couldn't find. If the anomaly repeats a closed one in the same subsystem, it flags it as a possible recurrence.
 
 ## 5. Try your own anomaly (no hardcoded demo path)
 1. Create any new issue in the same project, for example *"Star tracker loses lock after solar panel deploy"*, with a sentence of description.
@@ -45,7 +45,7 @@ What gets created (all fictional, for "Demo CubeSat Team", satellite DCS-1):
 
 ## 6. Record the closeout
 1. In the panel, fill **Root cause** → Save, **Corrective action** → Save, then **Verification**: method, pass criteria, evidence (paste a Confluence page URL or type an attachment name) and verified date → Save.
-2. Each save adds a `[Closeout] … recorded by <you>` comment to the issue (the audit trail) and a line in the panel's History.
+2. Each save adds a `[Closeout] … recorded by <you>` comment to the issue (the audit trail) and a line with your name in the panel's History.
 3. The banner turns green: **Ready to close**.
 
 ## 7. Optional: add the closure gate (workflow validator)

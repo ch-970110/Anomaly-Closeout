@@ -8,6 +8,7 @@ const { textToAdf } = require('../lib/adf');
 const { escapeJql } = require('../lib/keywords');
 const { subsystemLabel } = require('../lib/closeout');
 const { SAMPLE_LABEL, PAGE_PREFIX, buildSampleRecord } = require('../lib/sample');
+const { siteUrl, publicUrl, isGatewayUrl } = require('../lib/site');
 const SAMPLE = require('../../data/sample-anomalies.json');
 const REPORTS = require('../../data/sample-test-reports.json');
 
@@ -54,12 +55,19 @@ async function loadReports(projectKey, spaceKey) {
   const space = await confluence.getSpaceByKey(spaceKey);
   if (!space) throw new Error(`Confluence space ${spaceKey} not found or not visible to you.`);
   await putSetting('reportSpaceKey', spaceKey);
+  // These links become verification evidence, so they must open for a person.
+  let site = null;
+  const linkFor = async (url) => {
+    if (!isGatewayUrl(url)) return url;
+    if (site === null) site = await siteUrl();
+    return publicUrl(url, site); // '' if unknown: the closeout then names the report instead
+  };
   for (const r of REPORTS.reports) {
     try {
       const found = await confluence.cqlSearch(`type = page AND space = "${escapeJql(spaceKey)}" AND title = "${escapeJql(r.title)}"`, 1);
-      if (found.length) { reportUrls[r.reportName] = found[0].url; out.existing++; continue; }
+      if (found.length) { reportUrls[r.reportName] = await linkFor(found[0].url); out.existing++; continue; }
       const page = await confluence.createPage(space.id, r.title, r.body);
-      reportUrls[r.reportName] = page.url;
+      reportUrls[r.reportName] = await linkFor(page.url);
       out.created++;
     } catch (e) {
       out.failed.push(`${r.reportName}: ${e.message}`);
