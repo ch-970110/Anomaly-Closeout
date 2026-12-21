@@ -37,6 +37,7 @@ async function siteUrl({ context, hints = [] } = {}) {
     const o = siteOrigin(u);
     if (o) return o;
   }
+  console.warn('site URL unknown: links to Jira issues will be left out');
   return '';
 }
 
