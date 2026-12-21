@@ -59,8 +59,11 @@ test('loader: report links saved as verification evidence are site links', async
 /** A project with one closed EPS anomaly that shares symptoms, one ADCS one that shares a word, and one EPS one that shares nothing. */
 function historyWithRepeat() {
   serverInfo();
-  issue('AC-17', '17', { summary: 'EPS bus voltage drops to 6.1 V when UHF transmitter keys up', labels: ['subsystem-eps'] });
-  const hit = (id, key, summary, sub) => ({ id, key, fields: { summary, labels: [`subsystem-${sub}`] } });
+  // Real sample-data text: AC-17 shares 4 search words with AC-2 (bus, voltage, thermal, sag).
+  issue('AC-17', '17', { summary: 'EPS bus voltage drops to 6.1 V when UHF transmitter keys up', labels: ['subsystem-eps'],
+    description: 'During the thermal vacuum soak the EPS bus voltage dropped to 6.1 V when the UHF transmitter keyed up. The OBC did not reset this time but telemetry shows a sag lasting about 250 ms.' });
+  const AC2_TEXT = 'During the thermal vacuum soak at -10 C the bus voltage sagged and the OBC browned out when the UHF transmitter keyed up.';
+  const hit = (id, key, summary, sub, description = AC2_TEXT) => ({ id, key, fields: { summary, labels: [`subsystem-${sub}`], description } });
   mock.on('POST', '/rest/api/3/search/jql', (body) => {
     const sameSub = /labels = "subsystem-eps"/.test(body.jql);
     const symptoms = /text ~/.test(body.jql);
@@ -78,6 +81,19 @@ test('find-similar: flags a closed same-subsystem anomaly with matching symptoms
   assert.deepEqual(r.pattern.otherSubsystemSymptomMatches, ['AC-3']);
   assert.match(r.pattern.note, /AC-2/);
   assert.ok(r.results.every((x) => x.url.startsWith(`${SITE}/browse/`)), 'result links use the site URL');
+});
+
+test('find-similar: sharing only the part name is not a recurrence (live AC-23 vs AC-3)', async () => {
+  serverInfo();
+  issue('AC-23', '23', { summary: 'Reaction wheel squeals during spin-up at room temperature', labels: ['subsystem-adcs'],
+    description: 'Reaction wheel 2 makes a high-pitched noise for 3 seconds at spin-up. Current draw normal.' });
+  mock.on('POST', '/rest/api/3/search/jql', (body) => ({ body: { issues: /text ~/.test(body.jql)
+    ? [{ id: '3', key: 'AC-3', fields: { summary: 'Reaction wheel saturates during detumble', labels: ['subsystem-adcs'],
+      description: 'Wheel speed hit its limit during detumble because the controller gains were too high.' } }]
+    : [] } }));
+  const r = await findSimilarAnomalies({ issueKey: 'AC-23' });
+  assert.equal(r.results.length, 1, 'still listed as a similar anomaly');
+  assert.equal(r.pattern.recurring, false);
 });
 
 test('find-similar: subsystem-only matches are not called a recurrence', async () => {

@@ -10,6 +10,9 @@ const { subsystemFromLabels } = require('./getAnomaly');
 
 const MAX = 10;
 const SUBSYSTEM_ONLY = 'same subsystem only'; // matches the subsystem, not the symptoms
+// A repeat must share this many search words. One or two is usually just the part name
+// ("reaction wheel"); live, AC-17 shares 4 with AC-2 and AC-23 shares 2 with AC-3.
+const RECURRENCE_MIN_SHARED = 3;
 
 /** Build the fallback ladder of JQL queries, strictest first. Exported for tests. */
 function buildQueries({ projectKey, subsystem, keywords, excludeKey }) {
@@ -38,9 +41,10 @@ function rank(results, keywords, strategies) {
  * Is this a repeat? A closed anomaly in the same subsystem that matched on symptom
  * keywords suggests the earlier corrective action did not hold. Exported for tests.
  */
-function recurrence(results, subsystem, key) {
+function recurrence(results, subsystem, key, keywords = []) {
   const sub = String(subsystem || '').toLowerCase();
-  const bySymptom = results.filter((r) => r.matchedBy !== SUBSYSTEM_ONLY);
+  const need = Math.min(RECURRENCE_MIN_SHARED, keywords.length || RECURRENCE_MIN_SHARED);
+  const bySymptom = results.filter((r) => r.matchedBy !== SUBSYSTEM_ONLY && (r.sharedKeywords || []).length >= need);
   const same = sub ? bySymptom.filter((r) => String(r.subsystem || '').toLowerCase() === sub).map((r) => r.key) : [];
   const other = bySymptom.map((r) => r.key).filter((k) => !same.includes(k));
   const note = same.length
@@ -74,7 +78,7 @@ async function findSimilarAnomalies(payload) {
   for (const q of queries) {
     if (seen.size >= 5) break;
     try {
-      const hits = await jira.searchJql(q.jql, { fields: ['summary', 'labels', 'status'], maxResults: MAX });
+      const hits = await jira.searchJql(q.jql, { fields: ['summary', 'labels', 'status', 'description'], maxResults: MAX });
       tried.push({ strategy: q.name, jql: q.jql, hits: hits.length });
       for (const h of hits) if (!seen.has(h.key) && seen.size < MAX) seen.set(h.key, { ...h, matchedBy: q.name });
     } catch (e) {
@@ -86,12 +90,14 @@ async function findSimilarAnomalies(payload) {
   const results = await Promise.all([...seen.values()].map(async (h) => {
     let c = null;
     try { c = await getCloseout(h.id); } catch (_) { /* skip */ }
+    const text = `${(h.fields && h.fields.summary) || ''} ${adfToText(h.fields && h.fields.description)}`.toLowerCase();
     return {
       key: h.key,
       url: base ? `${base}/browse/${h.key}` : undefined,
       summary: h.fields && h.fields.summary,
       subsystem: (c && c.subsystem) || subsystemFromLabels(h.fields && h.fields.labels),
       matchedBy: h.matchedBy,
+      sharedKeywords: keywords.filter((w) => text.includes(w)),
       rootCause: c ? trunc(c.rootCause && c.rootCause.text, 300) : '(no closeout recorded)',
       correctiveAction: c ? trunc(c.corrective && c.corrective.text, 300) : '',
       verificationEvidence: c && c.verification ? trunc(c.verification.evidenceLink, 300) : '',
@@ -105,7 +111,7 @@ async function findSimilarAnomalies(payload) {
     keywordsUsed: keywords,
     queryUsed: tried,
     results: ranked,
-    pattern: recurrence(ranked, subsystem, key),
+    pattern: recurrence(ranked, subsystem, key, keywords),
     note: ranked.length ? undefined : 'No closed anomalies matched. History is thin; reason from first principles and say so.',
   };
 }
