@@ -14,10 +14,11 @@ It takes about 10 minutes from install to the full demo.
 
 ## 2. Load the sample CubeSat data (one click)
 1. In Jira, open any project you can create issues in (an empty test project is best).
-2. In the project sidebar, open **Apps → Anomaly Closeout setup**. *(Verify on site: on some sites it's listed directly in the sidebar.)*
+2. At the end of the row of tabs under the project name, click **+**. Under **Apps**, choose **Anomaly Closeout setup**, then **Add to navigation**, and open the new tab. *(If you don't see a **+**, look for **Anomaly Closeout setup** in the tabs' **More** menu or under **Apps** in the project sidebar.)*
 3. **Jira project:** choose the project. **Confluence space:** choose a space for the test reports (optional).
 4. Press **Load sample CubeSat data**. A progress bar runs for about 30–60 seconds.
 5. You should see "Anomalies: 16 created" and "Test reports: 4 created". Pressing it again creates nothing new.
+6. Wait about 5 minutes before asking the agent (section 4). Confluence needs time to index the new pages, and until then the agent's answer may not cite a test report.
 
 What gets created (all fictional, for "Demo CubeSat Team", satellite DCS-1):
 - 15 closed past anomalies across 7 subsystems, each with a full closeout record
@@ -29,14 +30,14 @@ What gets created (all fictional, for "Demo CubeSat Team", satellite DCS-1):
 
 ## 3. See the closeout panel
 1. Open the issue **"EPS bus voltage drops to 6.1 V when UHF transmitter keys up"**.
-2. Find the **Anomaly Closeout** panel. If it's collapsed, open it from the issue's **Apps** button. *(Verify on site.)*
+2. If the **Anomaly Closeout** panel isn't showing, click the **Apps** button (the small grid icon by the issue title) and choose **Anomaly Closeout**. The first load can take up to 20 seconds.
 3. The amber banner says **Not ready to close** and lists what's missing. The progress row shows Detect done.
 
 ## 4. Ask the Rovo agent
 1. With the issue open, open **Rovo chat** (the Rovo button at the top right of Jira).
 2. Choose the agent **Anomaly Investigator** (search the agent list if it isn't shown).
 3. Press **Investigate this anomaly** (or type "Investigate DCS-16", using your issue key).
-4. The agent calls three read-only actions: Get anomaly, Find similar anomalies and Find test reports. It answers with a summary, ranked likely root causes with links to past anomalies and the EPS bench test page, a corrective action, a verification test with pass criteria, and what it couldn't find. If the anomaly repeats a closed one in the same subsystem, it flags it as a possible recurrence.
+4. The agent calls three read-only actions: Get anomaly, Find similar anomalies and Find test reports. It answers with a summary, ranked likely root causes with links to past anomalies and the EPS bench test page, a corrective action, a verification test with pass criteria, and what it couldn't find. If no test report is cited, wait a few minutes and ask again. If the anomaly repeats a closed one in the same subsystem, it flags it as a possible recurrence.
 
 ## 5. Try your own anomaly (no hardcoded demo path)
 1. Create any new issue in the same project, for example *"Star tracker loses lock after solar panel deploy"*, with a sentence of description.
